@@ -1,0 +1,20 @@
+<!doctype html><html><head><title>FlightLab stall horn audio check</title></head><body>
+<h1>Stall horn browser check</h1><p>Development fixture: actual Web Audio output, fixed speed inputs.</p>
+<button id="low">52 KIAS</button><button id="margin">54 KIAS</button><button id="high">55 KIAS</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="exit">Exit audio</button><pre id="status"></pre>
+<script type="module">
+import {StallHorn} from '../src/audio/StallHorn';
+import {configurationChallenge,KNOT} from '../src/sim/AircraftStore';
+const horn=new StallHorn();let s=configurationChallenge(),analyser=null;
+for(const [id,speed] of [['low',52],['margin',54],['high',55]]) document.getElementById(id).onclick=async()=>{
+  await horn.unlock();s.paused=false;s.speed=speed*KNOT;horn.update(s);
+  if(!analyser&&horn.context){analyser=horn.context.createAnalyser();analyser.fftSize=2048;horn['gain'].connect(analyser);}
+};
+document.getElementById('pause').onclick=()=>{s.paused=true;horn.update(s)};
+document.getElementById('reset').onclick=()=>{horn.stop();s=configurationChallenge()};
+document.getElementById('exit').onclick=()=>horn.dispose();
+setInterval(()=>{
+  horn.update(s);const data=new Float32Array(2048);analyser?.getFloatTimeDomainData(data);
+  const rms=Math.sqrt(data.reduce((a,v)=>a+v*v,0)/data.length);
+  document.getElementById('status').textContent=JSON.stringify({speedKias:s.speed/KNOT,paused:s.paused,context:horn.context?.state??'not created',gain:horn['gain']?.gain.value??0,rms:Number(rms.toFixed(5))},null,2);
+},100);
+</script></body></html>

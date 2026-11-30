@@ -1,0 +1,15 @@
+FlightLab - third-party notices and corresponding source
+
+The detailed cockpit uses adapted c172p-team C172P model/texture assets under
+GNU GPL version 2. Upstream repository and selected commit:
+https://github.com/c172p-team/c172p/tree/63ba85273b7f44637eb4683dcdc8f97af7821653
+
+Download the complete FlightLab release source, including editable model files,
+conversion tools, runtime adapters, lockfile, upstream credits and license texts:
+/source/FlightLab-source.zip
+
+In that archive, see MODEL-LICENSES.md, docs/ASSETS.md, and third_party/c172p/.
+The full GPL text is in licenses/C172P-GPL-2.0.txt and third_party/c172p/LICENSE.
+Three.js is MIT-licensed; see licenses/Three.js-MIT.txt in the source archive.
+No claim of original authorship is made for the imported cockpit assets.
+No blanket replacement license is assigned to the project by this package.

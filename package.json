@@ -1,0 +1,26 @@
+{
+  "name": "flightlab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node tools/package-source.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "three": "0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.174.0",
+    "vite": "6.1.0",
+    "typescript": "5.7.3",
+    "tsx": "4.19.3"
+  },
+  "description": "Interactive browser-based analog cockpit and final-approach study built with TypeScript and Three.js.",
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

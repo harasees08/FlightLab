@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>FlightLab landing regression fixture</title></head><body><div id="app"></div>
+<div id="fixture" style="position:fixed;top:80px;right:15px;z-index:10"><button id="case-radio">Test radio checkpoint</button><button id="case-runway">Test runway touchdown</button><button id="case-controlled">Test controlled</button><button id="case-hard">Test hard</button><button id="case-off">Test off runway</button><br><button id="comparison">Comparison eye</button><button id="closeup">Instrument close-up</button><button id="sample">Bank and pitch sample</button><output id="visual-state"></output></div>
+<script type="module">
+// Development-only deterministic browser fixture; not an application entry point.
+import * as THREE from 'three';
+import {configurePresentation} from '../src/scene/Presentation';
+import '../src/style.css';
+import {AircraftStore, finalApproach, configurationChallenge, DEG, FIELD_ELEVATION} from '../src/sim/AircraftStore';
+import {stepFlight} from '../src/sim/FlightPhysics';
+import {gearPoints, LANDING} from '../src/sim/LandingEvaluation';
+import {Cockpit} from '../src/scene/Cockpit';
+import {buildWorld} from '../src/scene/WorldScene';
+import {PilotCamera} from '../src/input/PilotCamera';
+import {FlightInput} from '../src/input/FlightInput';
+import {RadioQuiz} from '../src/ui/RadioQuiz';
+import {SimulationUI} from '../src/ui/SimulationUI';
+const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
+renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+document.querySelector('#app').append(renderer.domElement);
+const scene=new THREE.Scene();configurePresentation(renderer,scene);buildWorld(scene);const store=new AircraftStore(finalApproach),aircraft=new THREE.Group();scene.add(aircraft);
+const cockpit=await Cockpit.create(store);aircraft.add(cockpit.root);const pilot=new PilotCamera(renderer.domElement,aircraft);
+let input,quiz;const reset=()=>{store.reset();input?.clear();pilot.recenter();store.state.paused=true;quiz?.update();};
+const ui=new SimulationUI(store,pilot,reset,()=>quiz?.active??false);input=new FlightInput(store,reset,()=>ui.pause(),()=>ui.toggleChecklist(),()=>pilot.recenter());quiz=new RadioQuiz(store,pilot,()=>input?.clear());reset();
+function run(kind){
+  reset();const s=store.state;s.paused=false;s.x=kind==='off'?50:0;s.z=-200;s.pitch=s.trim=3*DEG;
+  s.verticalSpeed=kind==='hard'?-3:-1.4;s.gamma=Math.asin(s.verticalSpeed/s.speed);s.groundSpeed=s.speed*Math.cos(s.gamma);
+  const surface=kind==='off'?FIELD_ELEVATION+.17:LANDING.runway.surfaceY;s.y+=surface+.01-Math.min(...gearPoints(s).map(p=>p.y));
+  for(let i=0;i<12;i++)stepFlight(s,1/120);
+  if(kind==='runway')return;
+  s.throttle=0;s.elevator=-1;for(let i=0;i<25*120;i++)stepFlight(s,1/120);
+}
+document.querySelector('#case-radio').onclick=()=>{reset();store.state.z=1100;store.state.paused=false;quiz.update();};
+document.querySelector('#case-runway').onclick=()=>run('runway');document.querySelector('#case-controlled').onclick=()=>run('controlled');document.querySelector('#case-hard').onclick=()=>run('hard');document.querySelector('#case-off').onclick=()=>run('off');
+document.querySelector('#comparison').onclick=()=>{store.state=configurationChallenge();pilot.camera.position.set(-.26,1.19,.19);pilot.look('panel');document.querySelector('#fixture').hidden=true;};
+document.querySelector('#closeup').onclick=()=>{pilot.camera.position.set(-.25,1.005,-.40);pilot.pitch=0;pilot.yaw=0;document.querySelector('#fixture').hidden=true;};
+document.querySelector('#sample').onclick=()=>{reset();Object.assign(store.state,{roll:20*DEG,pitch:8*DEG,aileron:.65,elevator:.5,speed:42,heading:30*DEG,vsi:500});pilot.look('panel');};
+let frames=0,lastReport=performance.now();
+function render(){quiz.update();const s=store.state;aircraft.position.set(s.x,s.y,s.z);aircraft.rotation.set(s.pitch,-s.heading,-s.roll,'YXZ');pilot.update();cockpit.update();cockpit.instruments.update(s);ui.update();renderer.render(scene,pilot.camera);frames++;const now=performance.now();if(now-lastReport>=1000){document.body.dataset.fps=(frames*1000/(now-lastReport)).toFixed(1);document.body.dataset.drawCalls=String(renderer.info.render.calls);document.body.dataset.triangles=String(renderer.info.render.triangles);document.querySelector('#visual-state').textContent=` roll ${(s.roll/DEG).toFixed(1)} / pitch ${(s.pitch/DEG).toFixed(1)} / yoke ${cockpit.yokes[0].rotation.z.toFixed(3)} rad / IAS ${(s.speed/.514444).toFixed(1)}`;frames=0;lastReport=now;}requestAnimationFrame(render);}render();
+window.addEventListener('resize',()=>{pilot.camera.aspect=innerWidth/innerHeight;pilot.camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
