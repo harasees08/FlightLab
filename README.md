@@ -7,7 +7,8 @@ landing model. It began as a personal project to explore landing practice and
 aircraft configuration decisions.
 
 This package contains the latest approved **simulator**: the detailed cockpit
-restored from V1.8, followed by the approved physical lap-checklist update. It is
+restored from V1.8, followed by the physical lap-checklist update and an 11-question
+randomized procedure checkpoint. It is
 a complete standalone project, not a patch. The separate engineering-notebook
 portfolio website and main portfolio are not included. Experiments that were
 subsequently rolled back have not been reintroduced. No public deployment or
@@ -26,7 +27,9 @@ historical GitHub activity is claimed by this package.
 - A spiral-bound 3D lap checklist with four manual confirmations tied to correct
   aircraft state and physical control use. Flaps and airspeed are separate
   landing-configuration targets.
-- One four-choice traffic-call exercise that pauses the approach for feedback.
+- One randomly selected four-choice procedure question per run from an 11-item
+  bank. Retry avoids an immediate repeat; each answer has feedback. See
+  docs/QUESTION-BANK.md for topics and references.
 - Three-point gear contact, runway-boundary checks, rollout evaluation, and
   successful/rough/failed landing debriefs.
 - Synthesized stall warning, pause/reset, mouse look, and inspection presets.

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlightLab question-bank regression fixture</title></head>
+<body><main style="padding:20px;color:#24312d;background:#eee"><h1>Question-bank regression fixture</h1><button id="next">Next question</button><output id="status"></output></main>
+<script type="module">
+// Development-only UI fixture: production uses the real approach-progress trigger.
+import '../src/style.css';
+import {AircraftStore,finalApproach} from '../src/sim/AircraftStore';
+import {RadioCheckpoint} from '../src/sim/RadioCheckpoint';
+import {PROCEDURE_QUESTIONS} from '../src/sim/ProcedureQuestions';
+import {RadioQuiz} from '../src/ui/RadioQuiz';
+const store=new AircraftStore(finalApproach),quiz=new RadioQuiz(store,{release(){}},()=>{});
+let index=-1;
+function next(){
+  index=(index+1)%PROCEDURE_QUESTIONS.length;store.reset();
+  quiz.checkpoint=new RadioCheckpoint(store,()=> (index+.5)/PROCEDURE_QUESTIONS.length);
+  store.state.z=1100;quiz.update();
+  document.querySelector('#status').textContent=`${index+1} / ${PROCEDURE_QUESTIONS.length} · ${quiz.checkpoint.question.id}`;
+}
+document.querySelector('#next').onclick=next;
+quiz.dialog.querySelector('#radio-continue').addEventListener('click',()=>{
+  document.querySelector('#status').textContent+=` · ${quiz.checkpoint.phase} · ${store.state.paused?'paused':'resumed'}`;
+});
+next();
+</script></body></html>
